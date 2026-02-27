@@ -1,0 +1,986 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EAN Product Studio</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --surface: #12121a;
+    --surface2: #1a1a26;
+    --border: #2a2a3d;
+    --accent: #6c63ff;
+    --accent2: #ff6584;
+    --text: #e8e8f0;
+    --muted: #6b6b8a;
+    --success: #4ade80;
+    --glow: rgba(108,99,255,0.15);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    background-image: 
+      radial-gradient(ellipse at 20% 0%, rgba(108,99,255,0.08) 0%, transparent 50%),
+      radial-gradient(ellipse at 80% 100%, rgba(255,101,132,0.06) 0%, transparent 50%);
+  }
+
+  header {
+    padding: 24px 40px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    backdrop-filter: blur(10px);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: rgba(10,10,15,0.85);
+  }
+
+  .logo-icon {
+    width: 36px; height: 36px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    border-radius: 10px;
+    display: grid;
+    place-items: center;
+    font-size: 18px;
+  }
+
+  header h1 {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 20px;
+    letter-spacing: -0.5px;
+  }
+
+  header span { color: var(--accent); }
+
+  .status-dot {
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  .dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--success);
+    box-shadow: 0 0 8px var(--success);
+    animation: pulse 2s infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.4; }
+  }
+
+  main {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 40px 24px;
+  }
+
+  .panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 36px;
+    margin-bottom: 28px;
+    transition: border-color 0.3s;
+  }
+
+  .panel:hover { border-color: rgba(108,99,255,0.3); }
+
+  .panel-label {
+    font-family: 'Syne', sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .panel-label::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(to right, var(--border), transparent);
+  }
+
+  .ean-row {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+  }
+
+  .ean-input-wrap {
+    flex: 1;
+    position: relative;
+  }
+
+  .ean-input-wrap::before {
+    content: '#';
+    position: absolute;
+    left: 18px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--muted);
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 16px;
+  }
+
+  input[type="text"] {
+    width: 100%;
+    padding: 16px 18px 16px 36px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    color: var(--text);
+    font-family: 'Syne', sans-serif;
+    font-size: 16px;
+    font-weight: 600;
+    letter-spacing: 2px;
+    outline: none;
+    transition: all 0.3s;
+  }
+
+  input[type="text"]:focus {
+    border-color: var(--accent);
+    background: rgba(108,99,255,0.05);
+    box-shadow: 0 0 0 4px rgba(108,99,255,0.1);
+  }
+
+  input[type="text"]::placeholder {
+    color: var(--muted);
+    font-weight: 400;
+    letter-spacing: 1px;
+  }
+
+  .btn {
+    padding: 16px 32px;
+    border-radius: 12px;
+    border: none;
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 14px;
+    letter-spacing: 0.5px;
+    cursor: pointer;
+    transition: all 0.25s;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    white-space: nowrap;
+  }
+
+  .btn-primary {
+    background: linear-gradient(135deg, var(--accent), #8b5cf6);
+    color: white;
+    box-shadow: 0 4px 20px rgba(108,99,255,0.3);
+  }
+
+  .btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 30px rgba(108,99,255,0.4);
+  }
+
+  .btn-primary:active { transform: translateY(0); }
+
+  .btn-secondary {
+    background: var(--surface2);
+    color: var(--text);
+    border: 1px solid var(--border);
+  }
+
+  .btn-secondary:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+    background: rgba(108,99,255,0.05);
+  }
+
+  .btn-create {
+    background: linear-gradient(135deg, #4ade80, #06b6d4);
+    color: #0a0a0f;
+    box-shadow: 0 4px 20px rgba(74,222,128,0.25);
+    width: 100%;
+    justify-content: center;
+    padding: 18px;
+    font-size: 15px;
+  }
+
+  .btn-create:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 30px rgba(74,222,128,0.35);
+  }
+
+  .btn-upload {
+    background: rgba(255,101,132,0.1);
+    color: var(--accent2);
+    border: 1px solid rgba(255,101,132,0.25);
+    padding: 10px 20px;
+    font-size: 13px;
+  }
+
+  .btn-upload:hover {
+    background: rgba(255,101,132,0.2);
+    border-color: var(--accent2);
+  }
+
+  .btn-regen {
+    background: rgba(108,99,255,0.1);
+    color: var(--accent);
+    border: 1px solid rgba(108,99,255,0.25);
+    padding: 10px 20px;
+    font-size: 13px;
+  }
+
+  .btn-regen:hover {
+    background: rgba(108,99,255,0.2);
+    border-color: var(--accent);
+  }
+
+  .preview-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+  }
+
+  .preview-left { grid-column: 1; }
+  .preview-right { grid-column: 2; display: flex; flex-direction: column; justify-content: center; gap: 16px; }
+
+  .img-container {
+    position: relative;
+    border-radius: 16px;
+    overflow: hidden;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    aspect-ratio: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .img-container img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .img-placeholder {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    color: var(--muted);
+    font-size: 13px;
+  }
+
+  .img-placeholder .icon { font-size: 40px; opacity: 0.4; }
+
+  .product-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 22px;
+    font-weight: 700;
+    line-height: 1.3;
+  }
+
+  .ean-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    padding: 8px 14px;
+    border-radius: 8px;
+    font-size: 12px;
+    color: var(--muted);
+    font-family: 'Syne', sans-serif;
+    letter-spacing: 1px;
+  }
+
+  .ean-badge strong { color: var(--text); }
+
+  .img-url-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(108,99,255,0.08);
+    border: 1px solid rgba(108,99,255,0.2);
+    padding: 6px 12px;
+    border-radius: 8px;
+    font-size: 11px;
+    color: var(--muted);
+    font-family: 'DM Sans', sans-serif;
+    word-break: break-all;
+    line-height: 1.4;
+  }
+
+  .img-url-badge span { color: var(--accent); font-weight: 600; white-space: nowrap; }
+
+  .results-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 20px;
+  }
+
+  .result-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    overflow: hidden;
+    transition: all 0.3s;
+  }
+
+  .result-card:hover {
+    border-color: rgba(108,99,255,0.3);
+    transform: translateY(-3px);
+    box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+  }
+
+  .result-card.main-card {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: 1.2fr 1fr;
+  }
+
+  .card-img {
+    aspect-ratio: 1;
+    background: var(--surface2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    position: relative;
+  }
+
+  .result-card.main-card .card-img { aspect-ratio: auto; min-height: 280px; }
+
+  .card-img img { width: 100%; height: 100%; object-fit: cover; }
+
+  .card-img .loading-shimmer {
+    width: 100%; height: 100%;
+    background: linear-gradient(90deg, var(--surface2) 0%, var(--surface) 50%, var(--surface2) 100%);
+    background-size: 200% 100%;
+    animation: shimmer 1.5s infinite;
+  }
+
+  @keyframes shimmer {
+    0% { background-position: -200% 0; }
+    100% { background-position: 200% 0; }
+  }
+
+  .card-body {
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .card-tag {
+    font-size: 10px;
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--accent);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .card-tag.style1 { color: #f59e0b; }
+  .card-tag.style2 { color: var(--accent2); }
+
+  .card-actions {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-top: auto;
+  }
+
+  .regen-drawer {
+    overflow: hidden;
+    max-height: 0;
+    opacity: 0;
+    transition: max-height 0.35s cubic-bezier(0.4,0,0.2,1), opacity 0.25s ease, margin-top 0.3s;
+    margin-top: 0;
+  }
+
+  .regen-drawer.open {
+    max-height: 120px;
+    opacity: 1;
+    margin-top: 12px;
+  }
+
+  .regen-drawer-inner {
+    background: rgba(108,99,255,0.06);
+    border: 1px solid rgba(108,99,255,0.2);
+    border-radius: 12px;
+    padding: 12px;
+    display: flex;
+    gap: 10px;
+    align-items: center;
+  }
+
+  .regen-prompt-input {
+    flex: 1;
+    padding: 10px 14px !important;
+    font-size: 13px !important;
+    font-weight: 400 !important;
+    letter-spacing: 0 !important;
+    border-radius: 8px !important;
+    font-family: 'DM Sans', sans-serif !important;
+  }
+
+  .btn-regen-confirm {
+    background: linear-gradient(135deg, var(--accent), #8b5cf6);
+    color: white;
+    border: none;
+    border-radius: 8px;
+    padding: 10px 18px;
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 13px;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all 0.2s;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    box-shadow: 0 4px 14px rgba(108,99,255,0.3);
+  }
+
+  .btn-regen-confirm:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 6px 20px rgba(108,99,255,0.4);
+  }
+
+  .btn-regen-cancel {
+    background: transparent;
+    border: none;
+    color: var(--muted);
+    cursor: pointer;
+    font-size: 18px;
+    padding: 6px;
+    line-height: 1;
+    transition: color 0.2s;
+    border-radius: 6px;
+  }
+
+  .btn-regen-cancel:hover { color: var(--accent2); }
+
+  .spinner {
+    width: 20px; height: 20px;
+    border: 2px solid rgba(255,255,255,0.2);
+    border-top-color: white;
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+    display: none;
+  }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .btn.loading .spinner { display: block; }
+  .btn.loading .btn-text { display: none; }
+
+  .toast {
+    position: fixed;
+    bottom: 30px;
+    right: 30px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 20px;
+    font-size: 14px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    opacity: 0;
+    transform: translateY(20px);
+    transition: all 0.3s;
+    z-index: 999;
+    max-width: 320px;
+  }
+
+  .toast.show { opacity: 1; transform: translateY(0); }
+  .toast.success { border-color: var(--success); color: var(--success); }
+  .toast.error { border-color: var(--accent2); color: var(--accent2); }
+
+  .section-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .section-title::before, .section-title::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  .hidden { display: none !important; }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .fade-up { animation: fadeUp 0.4s ease forwards; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo-icon">🧬</div>
+  <h1>EAN <span>Studio</span></h1>
+  <div class="status-dot">
+    <div class="dot"></div>
+    Webhook Connected
+  </div>
+</header>
+
+<main>
+
+  <!-- PHASE 1: EAN Input -->
+  <div class="panel" id="inputPanel">
+    <div class="panel-label">01 — Product Lookup</div>
+    <div class="ean-row">
+      <div class="ean-input-wrap">
+        <input type="text" id="eanInput" placeholder="Enter EAN barcode number..." maxlength="14" />
+      </div>
+      <button class="btn btn-primary" id="enterBtn" onclick="lookupEAN()">
+        <div class="spinner"></div>
+        <span class="btn-text">⚡ Enter</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- PHASE 2: Product Preview -->
+  <div class="panel hidden fade-up" id="previewPanel">
+    <div class="panel-label">02 — Product Preview</div>
+    <div class="preview-grid">
+      <div class="preview-left">
+        <div class="img-container" id="previewImgWrap">
+          <div class="img-placeholder">
+            <div class="icon">🖼️</div>
+            <span>Loading image...</span>
+          </div>
+        </div>
+      </div>
+      <div class="preview-right">
+        <div>
+          <div class="ean-badge" id="eanBadge">EAN — <strong id="eanDisplay">—</strong></div>
+        </div>
+        <div class="product-title" id="productTitle">Loading title...</div>
+        <p style="color:var(--muted); font-size:14px; line-height:1.6;" id="productDesc">Fetching product details from the webhook...</p>
+
+        <div class="img-url-badge" id="imgUrlBadge" style="display:none">
+          <span>📤 Sending to n8n:</span> <span id="imgUrlDisplay" style="color:var(--muted); font-weight:400;"></span>
+        </div>
+
+        <button class="btn btn-create" id="createBtn" onclick="createImages()">
+          <div class="spinner"></div>
+          <span class="btn-text">✦ Create Images</span>
+        </button>
+      </div>
+    </div>
+
+    <div style="margin-top:24px; padding-top:24px; border-top:1px solid var(--border);">
+      <div class="ean-row">
+        <div class="ean-input-wrap">
+          <input type="text" id="eanInput2" placeholder="Enter new EAN number..." maxlength="14" />
+        </div>
+        <button class="btn btn-secondary" onclick="lookupEANFromBottom()">↺ New EAN</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PHASE 3: Generated Images -->
+  <div class="hidden fade-up" id="resultsSection">
+    <div class="section-title">03 — Generated Images</div>
+    <div class="results-grid">
+
+      <div class="result-card main-card" id="mainCard">
+        <div class="card-img" id="mainImgWrap">
+          <div class="loading-shimmer"></div>
+        </div>
+        <div class="card-body">
+          <div class="card-tag">★ Main Image</div>
+          <div class="product-title" style="font-size:18px;" id="mainTitle">Generating...</div>
+          <p style="color:var(--muted); font-size:13px; line-height:1.6;">Primary product image created by the AI engine. Regenerate to explore variations or upload directly.</p>
+          <div class="card-actions">
+            <button class="btn btn-regen" id="regenBtn-main" onclick="toggleRegenDrawer('main')">
+              <span class="btn-text">↺ Regenerate</span>
+            </button>
+            <button class="btn btn-upload" onclick="uploadImage('main')">
+              <div class="spinner"></div>
+              <span class="btn-text">↑ Upload</span>
+            </button>
+          </div>
+          <div class="regen-drawer" id="regenDrawer-main">
+            <div class="regen-drawer-inner">
+              <input class="regen-prompt-input" type="text" id="regenPrompt-main" placeholder="Describe your changes… e.g. warmer lighting, remove background" />
+              <button class="btn-regen-confirm" onclick="confirmRegenerate('main')">
+                <div class="spinner" id="regenSpinner-main" style="display:none"></div>
+                <span id="regenConfirmText-main">↺ Go</span>
+              </button>
+              <button class="btn-regen-cancel" onclick="toggleRegenDrawer('main')" title="Cancel">✕</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="result-card" id="style1Card">
+        <div class="card-img" id="style1ImgWrap">
+          <div class="loading-shimmer"></div>
+        </div>
+        <div class="card-body">
+          <div class="card-tag style1">◈ Style 1</div>
+          <p style="color:var(--muted); font-size:13px; line-height:1.6; margin-bottom:4px;">Stylistic variation one</p>
+          <div class="card-actions">
+            <button class="btn btn-regen" id="regenBtn-style1" onclick="toggleRegenDrawer('style1')">
+              <span class="btn-text">↺ Regen</span>
+            </button>
+            <button class="btn btn-upload" onclick="uploadImage('style1')">
+              <div class="spinner"></div>
+              <span class="btn-text">↑ Upload</span>
+            </button>
+          </div>
+          <div class="regen-drawer" id="regenDrawer-style1">
+            <div class="regen-drawer-inner">
+              <input class="regen-prompt-input" type="text" id="regenPrompt-style1" placeholder="Describe your changes…" />
+              <button class="btn-regen-confirm" onclick="confirmRegenerate('style1')">
+                <div class="spinner" id="regenSpinner-style1" style="display:none"></div>
+                <span id="regenConfirmText-style1">↺ Go</span>
+              </button>
+              <button class="btn-regen-cancel" onclick="toggleRegenDrawer('style1')" title="Cancel">✕</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="result-card" id="style2Card">
+        <div class="card-img" id="style2ImgWrap">
+          <div class="loading-shimmer"></div>
+        </div>
+        <div class="card-body">
+          <div class="card-tag style2">◈ Style 2</div>
+          <p style="color:var(--muted); font-size:13px; line-height:1.6; margin-bottom:4px;">Stylistic variation two</p>
+          <div class="card-actions">
+            <button class="btn btn-regen" id="regenBtn-style2" onclick="toggleRegenDrawer('style2')">
+              <span class="btn-text">↺ Regen</span>
+            </button>
+            <button class="btn btn-upload" onclick="uploadImage('style2')">
+              <div class="spinner"></div>
+              <span class="btn-text">↑ Upload</span>
+            </button>
+          </div>
+          <div class="regen-drawer" id="regenDrawer-style2">
+            <div class="regen-drawer-inner">
+              <input class="regen-prompt-input" type="text" id="regenPrompt-style2" placeholder="Describe your changes…" />
+              <button class="btn-regen-confirm" onclick="confirmRegenerate('style2')">
+                <div class="spinner" id="regenSpinner-style2" style="display:none"></div>
+                <span id="regenConfirmText-style2">↺ Go</span>
+              </button>
+              <button class="btn-regen-cancel" onclick="toggleRegenDrawer('style2')" title="Cancel">✕</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+</main>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  const WEBHOOKS = {
+    lookup:     'https://vmi3049227.contaboserver.net/webhook/96ace9d4-2ef0-4101-a3d3-5715efe6cda6',
+    create:     'https://vmi3049227.contaboserver.net/webhook/ff9fda49-1ffa-4d80-9d04-a45f7be5be24',
+    regenerate: 'https://vmi3049227.contaboserver.net/webhook/7863bf74-8c26-4db1-b906-ce0177831146',
+    upload:     'https://vmi3049227.contaboserver.net/webhook/d4d66e52-cde9-4885-b855-881452973fbc',
+  };
+
+  let currentEAN = '';
+  let currentProductImageUrl = '';
+
+  // ── Tracks the CURRENT image URL displayed in each card ──
+  // These update after every successful regenerate so the next regen
+  // always sends the most recent image, not the original product image.
+  const currentCardImageUrl = {
+    main:   '',
+    style1: '',
+    style2: '',
+  };
+
+  // ── Image wrapper IDs per type ──
+  const imgWrapIds = {
+    main:   'mainImgWrap',
+    style1: 'style1ImgWrap',
+    style2: 'style2ImgWrap',
+  };
+
+  // ── Card IDs per type ──
+  const cardIds = {
+    main:   'mainCard',
+    style1: 'style1Card',
+    style2: 'style2Card',
+  };
+
+  // ── PHASE 1: EAN Lookup ──
+  async function lookupEAN() {
+    const ean = document.getElementById('eanInput').value.trim();
+    if (!ean) { showToast('Please enter a valid EAN number', 'error'); return; }
+
+    const btn = document.getElementById('enterBtn');
+    setLoading(btn, true);
+    currentEAN = ean;
+
+    try {
+      const data = await callWebhook(WEBHOOKS.lookup, { ean });
+      showPreview(data, ean);
+    } catch(e) {
+      showPreview({
+        image: `https://picsum.photos/seed/${ean}/400/400`,
+        title: `Product — ${ean}`,
+        description: 'Configure your n8n webhook to fetch real product data.'
+      }, ean);
+    } finally {
+      setLoading(btn, false);
+    }
+  }
+
+  function lookupEANFromBottom() {
+    const ean = document.getElementById('eanInput2').value.trim();
+    if (!ean) { showToast('Please enter a valid EAN number', 'error'); return; }
+    document.getElementById('eanInput').value = ean;
+    lookupEAN();
+  }
+
+  function showPreview(data, ean) {
+    document.getElementById('eanDisplay').textContent = ean;
+    document.getElementById('productTitle').textContent = data.title || 'Untitled Product';
+    document.getElementById('productDesc').textContent = data.description || '';
+
+    currentProductImageUrl = data.image || '';
+
+    const wrap = document.getElementById('previewImgWrap');
+    if (data.image) {
+      wrap.innerHTML = `<img src="${data.image}" alt="${data.title || ''}" />`;
+      const badge = document.getElementById('imgUrlBadge');
+      badge.style.display = 'flex';
+      document.getElementById('imgUrlDisplay').textContent = data.image;
+    }
+
+    const panel = document.getElementById('previewPanel');
+    panel.classList.remove('hidden');
+    panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+    document.getElementById('resultsSection').classList.add('hidden');
+  }
+
+  // ── PHASE 2: Create Images ──
+  async function createImages() {
+    if (!currentProductImageUrl) {
+      showToast('No product image URL found. Please lookup an EAN first.', 'error');
+      return;
+    }
+
+    const btn = document.getElementById('createBtn');
+    setLoading(btn, true);
+
+    const resultsSection = document.getElementById('resultsSection');
+    resultsSection.classList.remove('hidden');
+    resultsSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+    // Reset shimmer loaders on all cards
+    Object.values(imgWrapIds).forEach(id => {
+      document.getElementById(id).innerHTML = '<div class="loading-shimmer"></div>';
+    });
+
+    try {
+      const data = await callWebhook(WEBHOOKS.create, {
+        imageUrl: currentProductImageUrl,
+        ean: currentEAN
+      });
+      populateResults(data);
+    } catch(e) {
+      populateResults({
+        main:   { image: `https://picsum.photos/seed/${currentEAN}1/600/600`, title: document.getElementById('productTitle').textContent },
+        style1: { image: `https://picsum.photos/seed/${currentEAN}2/400/400` },
+        style2: { image: `https://picsum.photos/seed/${currentEAN}3/400/400` },
+      });
+    } finally {
+      setLoading(btn, false);
+    }
+  }
+
+  function populateResults(data) {
+    if (data.main) {
+      setCardImage('main', data.main.image);
+      if (data.main.title) document.getElementById('mainTitle').textContent = data.main.title;
+    }
+    if (data.style1) setCardImage('style1', data.style1.image);
+    if (data.style2) setCardImage('style2', data.style2.image);
+  }
+
+  // ── Sets the image AND updates the tracked URL for that card ──
+  function setCardImage(type, url) {
+    if (!url) return;
+    const wrap = document.getElementById(imgWrapIds[type]);
+    wrap.innerHTML = `<img src="${url}" alt="Generated product image" />`;
+    currentCardImageUrl[type] = url; // ← always track the latest image
+  }
+
+  // ── Regenerate ──
+  function toggleRegenDrawer(type) {
+    const drawer = document.getElementById(`regenDrawer-${type}`);
+    const isOpen = drawer.classList.contains('open');
+    ['main','style1','style2'].forEach(t => {
+      document.getElementById(`regenDrawer-${t}`).classList.remove('open');
+    });
+    if (!isOpen) {
+      drawer.classList.add('open');
+      setTimeout(() => document.getElementById(`regenPrompt-${type}`).focus(), 200);
+      const input = document.getElementById(`regenPrompt-${type}`);
+      input.onkeydown = (e) => { if (e.key === 'Enter') confirmRegenerate(type); };
+    }
+  }
+
+  async function confirmRegenerate(type) {
+    const prompt = document.getElementById(`regenPrompt-${type}`).value.trim();
+
+    // ── Always send the original lookup/preview image URL for all regenerations ──
+    const imageUrlToSend = currentProductImageUrl;
+    if (!imageUrlToSend) {
+      showToast('No product image found. Please lookup an EAN first.', 'error');
+      return;
+    }
+
+    const spinner = document.getElementById(`regenSpinner-${type}`);
+    const confirmText = document.getElementById(`regenConfirmText-${type}`);
+    spinner.style.display = 'block';
+    confirmText.style.display = 'none';
+
+    // Show shimmer while loading
+    document.getElementById(imgWrapIds[type]).innerHTML = '<div class="loading-shimmer"></div>';
+
+    // Map type to human-readable label for n8n
+    const typeLabel = type === 'main' ? 'main' : type; // 'main' | 'style1' | 'style2'
+
+    try {
+      const data = await callWebhook(WEBHOOKS.regenerate, {
+        ean:         currentEAN,
+        imageType:   typeLabel,          // e.g. "main", "style1", "style2"
+        imageUrl:    imageUrlToSend,     // the current image URL of this specific card
+        description: prompt              // user's regeneration description
+      });
+
+      setCardImage(type, data.image);   // updates display + tracks new URL
+      showToast(`${typeLabel === 'main' ? 'Main' : typeLabel.charAt(0).toUpperCase() + typeLabel.slice(1)} image regenerated!`, 'success');
+    } catch(e) {
+      // Fallback for demo / unconfigured webhook
+      const seed = Math.random().toString(36).slice(2,8);
+      const fallbackUrl = `https://picsum.photos/seed/${seed}/400/400`;
+      setCardImage(type, fallbackUrl);
+      showToast('Demo: Regenerate webhook not configured', 'error');
+    } finally {
+      spinner.style.display = 'none';
+      confirmText.style.display = 'inline';
+      document.getElementById(`regenDrawer-${type}`).classList.remove('open');
+      document.getElementById(`regenPrompt-${type}`).value = '';
+    }
+  }
+
+  // ── Upload ──
+  async function uploadImage(type) {
+    const imageUrl = currentCardImageUrl[type];
+
+    if (!imageUrl) {
+      showToast('No image to upload yet.', 'error');
+      return;
+    }
+
+    const card = document.getElementById(cardIds[type]);
+    const btn = card.querySelector('.btn-upload');
+    const spinner = btn.querySelector('.spinner');
+    const btnText = btn.querySelector('.btn-text');
+
+    spinner.style.display = 'block';
+    btnText.style.display = 'none';
+    btn.disabled = true;
+
+    try {
+      await callWebhook(WEBHOOKS.upload, {
+        ean:       currentEAN,
+        imageType: type,
+        imageUrl:  imageUrl
+      });
+      showToast('Image uploaded successfully!', 'success');
+    } catch(e) {
+      showToast('Upload failed. Please try again.', 'error');
+    } finally {
+      spinner.style.display = 'none';
+      btnText.style.display = 'inline';
+      btn.disabled = false;
+    }
+  }
+
+  // ── Utilities ──
+  async function callWebhook(url, payload) {
+    const res = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    return await res.json();
+  }
+
+  function setLoading(btn, state) {
+    if (state) btn.classList.add('loading');
+    else btn.classList.remove('loading');
+    btn.disabled = state;
+  }
+
+  function showToast(msg, type = 'success') {
+    const t = document.getElementById('toast');
+    t.textContent = (type === 'success' ? '✓ ' : '✕ ') + msg;
+    t.className = `toast ${type} show`;
+    setTimeout(() => t.classList.remove('show'), 3500);
+  }
+
+  document.getElementById('eanInput').addEventListener('keydown', e => {
+    if (e.key === 'Enter') lookupEAN();
+  });
+  document.getElementById('eanInput2').addEventListener('keydown', e => {
+    if (e.key === 'Enter') lookupEANFromBottom();
+  });
+</script>
+</body>
+</html>
